@@ -11,16 +11,29 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Install Gradle
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle-8.9-bin.zip -d "$HOME/gradle"
+          echo "$HOME/gradle/gradle-8.9/bin" >> "$GITHUB_PATH"
+      - name: Accept Android licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Build the APK
-        working-directory: FitPath-Android
-        run: gradle assembleDebug --no-daemon
+        shell: bash
+        run: |
+          set -o pipefail
+          cd FitPath-Android
+          gradle assembleDebug --no-daemon 2>&1 | tee ../build.log
       - name: Rename
         run: cp FitPath-Android/app/build/outputs/apk/debug/app-debug.apk FitPath.apk
       - uses: actions/upload-artifact@v4
         with:
           name: FitPath-APK
           path: FitPath.apk
+      - name: Show error
+        if: failure()
+        run: |
+          echo "## Build error" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          (grep -E "error|Error|FAILED|What went wrong" -A4 build.log | head -60 || tail -60 build.log || echo "No build log: failed before the build step") >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
