@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#EEF5F0</color>
+    <color name="green">#127A4F</color>
+    <color name="deep">#0D3B2A</color>
+    <color name="coral">#FF6B4A</color>
+    <color name="icon_bg">#127A4F</color>
+</resources>
